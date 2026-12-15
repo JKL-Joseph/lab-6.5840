@@ -360,16 +360,16 @@ func (rf *Raft) sendAppendEntries(server int) {
 	rf.mu.Lock()
 	defer rf.mu.Unlock()
 
-	// 4 check the current state is valid or not
-	if rf.state != Leader || rf.currentTerm != args.Term {
-		return
-	}
-
-	// 5 check the Term in the Reply
+	// 4 check the Term in the Reply
 	if reply.Term > rf.currentTerm {
 		rf.currentTerm = reply.Term
 		rf.state = Follower
 		rf.votedFor = -1
+		return
+	}
+
+	// 5 check the current state is valid or not
+	if rf.state != Leader || rf.currentTerm != args.Term {
 		return
 	}
 
@@ -398,7 +398,6 @@ func (rf *Raft) AppendEntries(args *AppendEntriesArgs, reply *AppendEntriesReply
 }
 
 func (rf *Raft) resetElectionTimer() {
-
 	rf.electionTimeout = time.Now()
 
 	ms := 300 + rand.Int63n(200)
